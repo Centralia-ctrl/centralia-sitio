@@ -253,3 +253,9 @@ Cambio independiente del borrador #96: index.html, release-v24.css y site.css ge
 ## Pago a proveedores: línea reutilizable y crédito revolvente · 26 de noviembre de 2026
 
 Miguel Ángel confirmó («si») que la línea de Pago a proveedores se puede volver a usar en varias compras y que Centralia ofrece crédito revolvente. Las guías del PR #109 los mencionan sin cifras ni condiciones adicionales. El descuento por pronto pago sigue siendo condicional: solo si el proveedor lo ofrece y el ahorro supera el costo del financiamiento.
+
+## Montos vigentes de Crédito y Factoraje · 1 de diciembre de 2026
+
+Miguel Ángel confirmó que Crédito empresarial empieza en $5 millones MXN y permite estimar hasta $20 millones a 36 meses. El simulador usa 2% mensual ilustrativo y muestra por separado la apertura del 5% antes de IVA. El producto confirmado es sin garantía, sin penalización por pagos anticipados y con tasa fija sobre saldos insolutos. Esta confirmación sustituye las referencias históricas a un ejemplo inicial de $1 millón.
+
+En Factoraje, el 15% es una retención inicial, no una comisión: se liquida después de que el comprador paga, menos los costos aplicables del contrato. La escala visible del simulador parte de $100 millones y se amplía si el visitante escribe una cantidad mayor; $100 millones no es un límite de producto. Monto, elegibilidad y costos dependen de la evaluación y la propuesta. La página enlaza la explicación de aforo en `blog/que-es-el-aforo-en-factoraje.html`.

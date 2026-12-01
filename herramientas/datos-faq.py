@@ -8,7 +8,8 @@ text = lambda h: re.sub(r'\s+', ' ', html.unescape(re.sub(r'<[^>]+>', ' ', h))).
 
 def faq_entity(s, url):
     items = re.findall(r'<details class="answer-item"[^>]*><summary>(.*?)<span class="faq-indicator".*?</summary>(.*?)</details>', s, re.S)
-    assert items, url
+    if not items:
+        return None
     return {'@type': 'FAQPage', '@id': url + '#preguntas', 'url': url, 'inLanguage': 'es-MX',
             'mainEntity': [{'@type': 'Question', 'name': text(q), 'acceptedAnswer': {'@type': 'Answer', 'text': text(a)}} for q, a in items]}
 
@@ -20,6 +21,17 @@ def add_to_graph(s, entity):
         ctx = data.pop('@context')
         data = {'@context': ctx, '@graph': [data]}
     data['@graph'] = [g for g in data['@graph'] if g.get('@type') != 'FAQPage'] + [entity]
+    return s[:m.start(2)] + json.dumps(data, ensure_ascii=False, separators=(',', ':')) + s[m.end(2):]
+
+
+def remove_faq_from_graph(s):
+    m = re.search(r'(<script type="application/ld\+json">)(.*?)(</script>)', s, re.S)
+    if not m:
+        return s
+    data = json.loads(m[2])
+    if '@graph' not in data:
+        return s
+    data['@graph'] = [g for g in data['@graph'] if g.get('@type') != 'FAQPage']
     return s[:m.start(2)] + json.dumps(data, ensure_ascii=False, separators=(',', ':')) + s[m.end(2):]
 
 
@@ -35,5 +47,8 @@ def edit(path, fn):
 for path, url in [('preguntas-frecuentes.html', BASE + 'preguntas-frecuentes.html'), ('index.html', BASE),
                   ('credito-empresarial.html', BASE + 'credito-empresarial.html'), ('factoraje.html', BASE + 'factoraje.html'),
                   ('pago-a-proveedores.html', BASE + 'pago-a-proveedores.html')]:
-    edit(path, lambda s, url=url: add_to_graph(s, faq_entity(s, url)))
+    def rebuild(s, url=url):
+        entity = faq_entity(s, url)
+        return add_to_graph(s, entity) if entity else remove_faq_from_graph(s)
+    edit(path, rebuild)
 

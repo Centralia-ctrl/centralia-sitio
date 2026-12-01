@@ -2123,6 +2123,8 @@ body.credit-simulator-preview.sales-preview .credit-inline-assumptions .credit-i
 .sales-preview .factoring-advance-label{color:#303647;font-size:14px;margin:0;line-height:1.6}
 .sales-preview .factoring-advance-value{color:#1b224e;font-weight:500;font-size:clamp(35px,4vw,50px);line-height:1.2;letter-spacing:-.045em;font-variant-numeric:tabular-nums;margin:9px 0 4px;overflow-wrap:anywhere}
 .sales-preview .factoring-before-costs{font-size:12px;color:#5d6470;line-height:1.7;margin:0}
+.sales-preview .factoring-retained-note{font-size:12px;color:#5d6470;line-height:1.65;margin:0 0 18px}
+.sales-preview .factoring-retained-note a{color:#1b224e;text-decoration:underline;text-underline-offset:3px}
 .sales-preview .factoring-ratio{display:flex;height:9px;gap:3px;margin:25px 0 12px;border-radius:5px;overflow:hidden}
 .sales-preview .factoring-ratio span:first-child{background:#1b224e;width:85%}
 .sales-preview .factoring-ratio span:last-child{background:#e4e7ee;width:15%}

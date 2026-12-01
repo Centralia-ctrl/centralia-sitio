@@ -77,17 +77,15 @@ Cuando se active, hace falta:
 
 ## PARTE B · Pendiente de decisión de Miguel Ángel (no aplicar)
 
-1. **Cifras y condiciones.** Deben confirmarse con los fondeadores:
-   - Crédito con garantía: hasta $50 M MXN, comisión por disposición de 1%, 2% o 4%.
-   - Crédito sin garantía: hasta $15 M MXN, comisión de apertura de 4.5%.
-   - Factoraje: anticipo de hasta 85% del valor de facturas elegibles, antes de costos. **Confirmado.**
-   - Pago a proveedores: hasta US$5 M, 37 días, más de 150 países.
-   - Tasa ilustrativa del simulador: 2% mensual. **Confirmada.**
-   - Plazos: hasta 36 meses. **Confirmado.** `app.js` dice "Modalidades de 6 a 36 meses" y el simulador ofrece 12, 18, 24, 30 y 36 meses.
+1. **Cifras y condiciones vigentes.** No contradigas estas confirmaciones de Miguel Ángel:
+   - Crédito empresarial: mínimo $5 M y hasta $20 M MXN, a 36 meses; tasa ilustrativa de 2% mensual, apertura de 5% antes de IVA, sin garantía, sin penalizaciones por pagos anticipados y tasa fija sobre saldos insolutos.
+   - Factoraje: anticipo de hasta 85% del valor de facturas elegibles, antes de costos. El 15% restante es una retención, no una comisión; se liquida cuando el comprador paga, menos los costos aplicables del contrato. **Confirmado.**
+   - La escala del simulador de Factoraje parte de $100 M y se amplía si se escribe más. $100 M no es un máximo de producto; monto y elegibilidad sujetos a evaluación.
+   - Pago a proveedores: 1.5% mensual, sin comisión de apertura y plazo de 15 a 60 días. No publiques un monto máximo de línea ni cobertura por países sin confirmación.
 2. **Símbolo ® y razón social.** Dependen de la constitución de la persona moral y del registro ante el IMPI.
 3. **Formulario único en HubSpot.** Hoy hay dos: portada `68d091a6-…` y simulador `1da292ee-…`. No cambies los endpoints hasta que exista el formulario nuevo y su ID.
 4. **Mensaje de éxito.** Falta definir en cuánto tiempo y por qué medio se contacta al prospecto.
-5. **Simulador arriba de $15 M.** Elegir entre agregar un escenario con garantía o avisar del límite antes de que el usuario escriba el monto.
+5. **Crédito empresarial desde $5 M.** Confirmado por Miguel Ángel el 26 de noviembre de 2026. El simulador debe aceptar de $5 M a $20 M MXN, a 36 meses; no presentes como válidos montos menores ni recuperes el ejemplo de $1 M.
 6. **Video del almacén.** `assets/centralia-almacen-preview.mp4` y su póster tienen marca de agua de iStock. Miguel Ángel comprará la licencia; el video se queda y se reemplaza por la versión licenciada cuando llegue. No se publica en producción con la marca de agua.
 7. **Animaciones de Crédito y Pago a proveedores.** Decidir si se rehacen con la línea de Factoraje antes o después del lanzamiento.
 8. **Titulares de producto.** Resuelto para Pago a proveedores: "Tus compras, pagadas a tiempo." (PR #12). Crédito y Factoraje sin cambios.

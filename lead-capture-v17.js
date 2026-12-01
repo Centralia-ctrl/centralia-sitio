@@ -4,6 +4,7 @@
   'use strict';
   const ENDPOINT = 'https://api.hsforms.com/submissions/v3/integration/submit/9145352/68d091a6-92e3-4ca4-af92-9f87c41d140e';
   const PURPOSES = ['Crédito empresarial', 'Factoraje', 'Pago a proveedores'];
+  const CREDIT_MINIMUM = 5000000;
   const CONSENT = 'Autorizo a Centralia a usar mis datos para atender esta consulta y contactarme. He leído el aviso de privacidad.';
   const parseAmount = value => /^(?:\d+|\d{1,3}(?:,\d{3})+)(?:\.\d{1,2})?$/.test(value.trim()) ? Number(value.replaceAll(',', '')) : NaN;
   const isEditableAmount = value => value === '' || /^(?:\d+|\d{1,3}(?:,\d{3})+)(?:\.\d{0,2})?$/.test(value);
@@ -30,9 +31,10 @@
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.email.trim())) return ['email', 'Escribe un correo electrónico válido.'];
     const digits = values.phone.replace(/\D/g, '');
     if (!/^\+?[\d() .-]+$/.test(values.phone.trim()) || digits.length < 10 || digits.length > 15) return ['phone', 'Escribe un WhatsApp de 10 dígitos o incluye el código de tu país.'];
-    const amount = parseAmount(values.amount);
-    if (!Number.isFinite(amount) || amount <= 0 || amount > 999999999999.99) return ['amount', 'Indica un monto mayor a cero. Por ejemplo: 1,000,000.'];
     if (!PURPOSES.includes(values.purpose)) return ['purpose', 'Selecciona la solución que te interesa.'];
+    const amount = parseAmount(values.amount);
+    if (!Number.isFinite(amount) || amount <= 0 || amount > 999999999999.99) return ['amount', 'Escribe un monto mayor a cero y con hasta dos decimales.'];
+    if (values.purpose === 'Crédito empresarial' && amount < CREDIT_MINIMUM) return ['amount', 'Para Crédito empresarial, el monto mínimo es de $5 millones MXN.'];
     if (!values.consent) return ['consent', 'Autoriza el uso de tus datos para que podamos atender tu consulta.'];
     return null;
   }
@@ -66,6 +68,10 @@
     }
     controls.forEach(control => control.addEventListener('input', clearErrors));
     const amountInput = field('amount');
+    const purposeInput = field('purpose');
+    purposeInput.addEventListener('change', () => {
+      amountInput.placeholder = purposeInput.value === 'Crédito empresarial' ? 'Desde 5,000,000' : 'Ej. 1,000,000';
+    });
     let amountWasValid = isEditableAmount(amountInput.value);
     amountInput.addEventListener('beforeinput', event => {
       amountWasValid = isEditableAmount(amountInput.value);
