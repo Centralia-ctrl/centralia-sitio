@@ -11,3 +11,11 @@
 [functions]
   directory = "netlify/functions"
   node_bundler = "esbuild"
+
+# Netlify reescribía los enlaces internos sin .html (/credito-empresarial),
+# mientras las canónicas y el sitemap usan .html. Se apaga para que todas
+# las señales apunten a la misma dirección (auditoría del 1 de diciembre de 2026).
+[build.processing]
+  skip_processing = false
+[build.processing.html]
+  pretty_urls = false
