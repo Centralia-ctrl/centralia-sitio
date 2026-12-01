@@ -10,6 +10,7 @@
   const result=section.querySelector('#credit-inline-result');
   const term=section.querySelector('#credit-inline-term');
   const months = 36;
+  const minimum = 5000000;
   const limit = 20000000;
   term.replaceChildren(new Option('36 meses', '36', true, true));
   term.disabled = true;
@@ -21,14 +22,16 @@
   const money=n=>new Intl.NumberFormat('es-MX',{style:'currency',currency:'MXN',minimumFractionDigits:2,maximumFractionDigits:2}).format(n);
   const parse=text=>/^(?:\d+|\d{1,3}(?:,\d{3})+)(?:\.\d{1,2})?$/.test(text.trim())?Number(text.trim().replaceAll(',','')):NaN;
   function render(){
-    const principal=parse(amount.value), valid=Number.isFinite(principal)&&principal>0&&principal<=limit;
+    const principal=parse(amount.value), valid=Number.isFinite(principal)&&principal>=minimum&&principal<=limit;
+    const belowMinimum=Number.isFinite(principal)&&principal>0&&principal<minimum;
+    range.min=String(minimum);
     range.max=String(limit);
     section.querySelector('#credit-inline-range-max').textContent='$20 millones MXN';
     error.hidden=valid;result.hidden=!valid;review.disabled=!valid;amount.setAttribute('aria-invalid',String(!valid));
-    if(!valid){error.textContent=principal>limit?'El monto máximo es de $20 millones MXN.':'Escribe un monto mayor a cero, hasta $20 millones MXN. Para centavos, utiliza punto y hasta dos decimales.';return null;}
+    if(!valid){error.textContent=belowMinimum?'El monto mínimo para Crédito empresarial es de $5 millones MXN.':principal>limit?'El monto máximo del simulador es de $20 millones MXN.':'Escribe un monto desde $5 millones y hasta $20 millones MXN. Para centavos, utiliza punto y hasta dos decimales.';return null;}
     const figures=window.CENTRALIA_SIMULATION.credit(principal,months);
     range.value=String(principal);range.setAttribute('aria-valuetext',money(Number(range.value)));section.querySelector('#credit-inline-month-label').textContent=months+' meses';
-    range.style.setProperty('--credit-range-fill', (Number(range.value) / limit * 100) + '%');
+    range.style.setProperty('--credit-range-fill', ((Number(range.value) - minimum) / (limit - minimum) * 100) + '%');
     section.querySelector('#credit-inline-payment').textContent=money(figures.monthly);
     section.querySelector('#credit-inline-fee').textContent=money(figures.commission);
     return {amount:principal,months};

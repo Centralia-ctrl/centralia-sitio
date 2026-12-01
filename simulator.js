@@ -4,6 +4,7 @@
   const CALCULATION_RATE = 0.02;
 
   const OPENING_FEE = 0.05;
+  const CREDIT_MINIMUM = 5000000;
   const CREDIT_LIMIT = 20000000;
   const CREDIT_PROJECTS = Object.freeze({
     expansion: 'Expansión',
@@ -40,12 +41,12 @@
   // Older page templates may still include other terms. Normalize every entry point.
   term.replaceChildren(new Option('36 meses', '36', true, true));
   term.disabled = true;
-  const creditScope = 'Crédito empresarial de hasta $20 millones MXN a 36 meses. Condiciones según evaluación.';
+  const creditScope = 'Crédito empresarial desde $5 millones y hasta $20 millones MXN a 36 meses. Condiciones según evaluación.';
   let provider = null;
   let factoringDays = null;
   const compactConsultation = document.body.classList.contains('unified-contact') || document.body.classList.contains('sales-preview');
   let inquiryOnly = false, inlineReview = false;
-  let mode = 'credit', opener = null, step = 'scenario', sending = false;
+  let mode = 'credit', modeSelected = false, opener = null, step = 'scenario', sending = false;
   const received = new Map();
   const FORM_ENDPOINT = 'https://api.hsforms.com/submissions/v3/integration/submit/9145352/1da292ee-7ccc-42e4-a427-ece646e13e65';
   const drafts = {credit: '5,000,000', MXN: '1,000,000', USD: '100,000'};
@@ -312,7 +313,8 @@
     }
     const amount = parseAmount(amountInput.value);
     const exceedsCreditLimit = mode === 'credit' && amount > CREDIT_LIMIT;
-    const valid = Number.isFinite(amount) && amount > 0 && amount <= 999999999999.99 && !exceedsCreditLimit && (mode !== 'credit' || TERMS.includes(Number(term.value)));
+    const belowCreditMinimum = mode === 'credit' && Number.isFinite(amount) && amount > 0 && amount < CREDIT_MINIMUM;
+    const valid = Number.isFinite(amount) && amount > 0 && amount <= 999999999999.99 && !exceedsCreditLimit && !belowCreditMinimum && (mode !== 'credit' || TERMS.includes(Number(term.value)));
     $('#sim-error').hidden = valid;
     $('#sim-proposal').hidden = !exceedsCreditLimit;
     $('.sim-calculate').hidden = exceedsCreditLimit;
@@ -321,7 +323,7 @@
     term.setAttribute('aria-invalid', String(mode === 'credit' && !TERMS.includes(Number(term.value))));
     if (!valid) {
       $('#sim-results').replaceChildren();
-      $('#sim-error').textContent = exceedsCreditLimit ? creditScope : mode === 'credit' && !TERMS.includes(Number(term.value)) ? 'El plazo del cálculo es de 36 meses.' : 'Escribe un monto mayor a cero, de hasta 12 dígitos. Las comas se agregan automáticamente; para centavos usa punto y hasta dos decimales.';
+      $('#sim-error').textContent = belowCreditMinimum ? 'El monto mínimo para Crédito empresarial es de $5 millones MXN.' : exceedsCreditLimit ? creditScope : mode === 'credit' && !TERMS.includes(Number(term.value)) ? 'El plazo del cálculo es de 36 meses.' : mode === 'credit' ? 'Escribe un monto desde $5 millones y hasta $20 millones MXN.' : 'Escribe un monto mayor a cero, de hasta 12 dígitos. Las comas se agregan automáticamente; para centavos usa punto y hasta dos decimales.';
       return;
     }
     if (step !== 'result') { $('#sim-results').replaceChildren(); return; }
@@ -348,7 +350,8 @@
   function selectMode(next) {
     creditProject = null;
     factoringDays = null;
-    if(mode!=='suppliers')save(); mode = next === 'factoring' ? 'factoring' : 'credit';
+    if(mode!=='suppliers' && modeSelected)save(); mode = next === 'factoring' ? 'factoring' : 'credit';
+    modeSelected = true;
     inquiryOnly=false;inlineReview=false;
     amountInput.value = drafts[mode === 'credit' ? 'credit' : activeCurrency];
     $('#simulator-title').textContent = mode === 'credit' ? 'Simula tu crédito.' : 'Calcula tu anticipo.';
@@ -420,7 +423,7 @@
   document.addEventListener('centralia:credit-review', event => {
     if(sending)return;
     const data=event.detail;
-    if(!data||!Number.isFinite(data.amount)||data.amount<=0||data.amount>CREDIT_LIMIT||!TERMS.includes(data.months))return;
+    if(!data||!Number.isFinite(data.amount)||data.amount<CREDIT_MINIMUM||data.amount>CREDIT_LIMIT||!TERMS.includes(data.months))return;
     selectMode('credit');
     creditProject = Object.hasOwn(CREDIT_PROJECTS, data.project) ? CREDIT_PROJECTS[data.project] : null;
     $('#sim-scope').textContent=creditScope;

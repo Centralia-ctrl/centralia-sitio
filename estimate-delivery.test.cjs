@@ -23,7 +23,7 @@ function setup(file = 'credito-empresarial.html') {
   const $ = selector => d.querySelector(selector);
   const open = (type = 'credit', extra = {}) => {
     $('#simulator-dialog').close();
-    const detail = type === 'credit' ? {amount:1000000, months:36, ...extra} : type === 'factoring'
+    const detail = type === 'credit' ? {amount:5000000, months:36, ...extra} : type === 'factoring'
       ? {amount:1000000, currency:'MXN', days:30, ...extra} : {kind:'term-example', amount:10000000, currency:'MXN', days:30, ...extra};
     d.dispatchEvent(new w.CustomEvent(type === 'suppliers' ? 'centralia:provider-scenario' : 'centralia:' + type + '-review', {detail}));
   };
@@ -74,7 +74,7 @@ test('Changing scenario clears the table; a confirmed repeat needs no duplicate 
     assert.equal(p.$('.sim-success').classList.contains('sim-receipt-brief'), false);
     p.submit(); await flush();
     assert.equal(p.calls.length, 1); assert.equal(p.$('#sim-delivered-details').hidden, false);
-    p.open('credit', {amount:2000000});
+    p.open('credit', {amount:6000000});
     assert.equal(p.$('#sim-delivered-details').children.length, 0);
     p.setResponse(false); p.submit(); await flush();
     assert.equal(p.$('#sim-delivered-details').hidden, true);
@@ -138,7 +138,7 @@ for (const amount of [0.01, 750000.50, 1000000, 20000000]) {
 test('Every displayed installment amount preserves cents and trailing zeros, including the final zero balance', async () => {
   const p = setup();
   try {
-    for (const amount of [1000000, 20000000]) {
+for (const amount of [5000000, 10000000, 20000000]) {
       p.open('credit', {amount}); p.fill(); p.submit(); await flush();
       const cells = [...p.d.querySelectorAll('#sim-delivered-details tbody td')];
       assert.equal(cells.length, 36 * 4);
@@ -155,6 +155,13 @@ test('Every displayed installment amount preserves cents and trailing zeros, inc
 test('Factoraje delivers the chosen currency and remnant without inventing costs or installments', async () => {
   const p = setup('factoraje.html');
   try {
+    p.w.eval(read('factoring-inline-calculator.js'));
+    const scale=p.$('#factoring-inline-range'), invoiceAmount=p.$('#factoring-inline-amount');
+    assert.equal(scale.max,'100000000');
+    invoiceAmount.value='250,000,000';invoiceAmount.dispatchEvent(new p.w.Event('input',{bubbles:true}));
+    assert.equal(scale.max,'300000000');
+    assert.match(p.$('#factoring-inline-range-note').textContent,/escala se amplió/i);
+    assert.equal(p.$('.factoring-retained-note a').getAttribute('href'),'blog/que-es-el-aforo-en-factoraje.html');
     p.open('factoring', {amount:100000.01, currency:'USD', days:45}); p.fill(); p.submit(); await flush();
     const detail = p.$('#sim-delivered-details');
     assert.equal(detail.hidden, false); assert.match(detail.textContent, /USD.*100,000.01/);
@@ -253,7 +260,7 @@ test('The chart follows table cents for every selected month and makes no extra 
       assert.match(slider.getAttribute('aria-valuetext'),new RegExp('Mes '+month+' de 36'));
     }
     assert.equal(p.$('#sim-chart-balance').dataset.cents,'0');assert.equal(p.calls.length,1);
-    p.open('credit',{amount:2000000});assert.equal(p.$('#sim-credit-chart'),null);
+    p.open('credit',{amount:6000000});assert.equal(p.$('#sim-credit-chart'),null);
     p.setResponse(false);p.submit();await flush();assert.equal(p.$('#sim-credit-chart'),null);
   } finally {p.close();}
 });

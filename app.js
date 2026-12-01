@@ -57,9 +57,9 @@
     capital: {
       title: 'Capital para crecer',
       message: 'crédito empresarial para la operación o expansión de mi empresa',
-      range: 'Hasta $20 millones MXN a 36 meses, sin garantía. Exclusivo para personas morales.',
+      range: 'Crédito empresarial desde $5 millones y hasta $20 millones MXN a 36 meses, sin garantía. Exclusivo para personas morales.',
       facts: [
-        ['Monto y plazo', 'Hasta $20 millones MXN a 36 meses; condiciones según evaluación.'],
+        ['Monto y plazo', 'Desde $5 millones y hasta $20 millones MXN a 36 meses; condiciones según evaluación.'],
         ['Tasa de interés', 'Tasa fija sobre saldos insolutos. El porcentaje se confirma en la propuesta individual según el perfil de tu empresa.'],
         ['Pagos anticipados', 'Sin penalizaciones por pagos anticipados.'],
         ['Comisiones', 'Apertura de 5% antes de IVA. El simulador la muestra por separado. Las condiciones definitivas se detallan en tu propuesta.'],
@@ -196,9 +196,10 @@
     amount.required = !undecided;
     currency.value = currentCurrency;
     $('#currency-field').hidden = !['liquidez', 'pagos'].includes(currentRoute);
-    const options = currentCurrency === 'USD' ? [[250000, 'US$250 mil'], [1000000, 'US$1 millón'], [5000000, 'US$5 millones']] : [[5000000, '$5 millones'], [10000000, '$10 millones'], [25000000, '$25 millones']];
+    const options = currentRoute === 'capital' ? [[5000000, '$5 millones'], [10000000, '$10 millones'], [20000000, '$20 millones']] : currentCurrency === 'USD' ? [[250000, 'US$250 mil'], [1000000, 'US$1 millón'], [5000000, 'US$5 millones']] : [[5000000, '$5 millones'], [10000000, '$10 millones'], [25000000, '$25 millones']];
     $$('[data-amount]').slice(0, 3).forEach((button, i) => { button.dataset.amount = String(options[i][0]); button.textContent = options[i][1]; });
-    amount.placeholder = currentCurrency === 'USD' ? '1,000,000' : '5,000,000';
+    $('[data-amount=""]').hidden = currentRoute === 'capital';
+    amount.placeholder = currentCurrency === 'USD' ? '1,000,000' : currentRoute === 'capital' ? '5,000,000' : '1,000,000';
     setPresets(undecided ? '' : amount.value ? String(numericAmount()) : null);
     clearError();
     updateHint();
@@ -293,6 +294,11 @@
   form.addEventListener('submit', event => {
     event.preventDefault();
     if (!undecided && (!Number.isFinite(numericAmount()) || numericAmount() <= 0)) {
+      $('#amount-error').textContent = currentRoute === 'capital' ? 'Para Crédito empresarial, escribe un monto válido desde $5 millones MXN.' : 'Indica un monto mayor a cero; usa punto para centavos o elige “Por definir”.';
+      $('#amount-error').hidden = false; amount.setAttribute('aria-invalid', 'true'); amount.focus(); return;
+    }
+    if (!undecided && currentRoute === 'capital' && numericAmount() < 5000000) {
+      $('#amount-error').textContent = 'El monto mínimo para Crédito empresarial es de $5 millones MXN.';
       $('#amount-error').hidden = false; amount.setAttribute('aria-invalid', 'true'); amount.focus(); return;
     }
     if (!form.reportValidity()) return;

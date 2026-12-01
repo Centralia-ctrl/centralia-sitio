@@ -153,16 +153,16 @@ for (const [project, label] of [['expansion', 'Expansión'], ['inventario', 'Inv
 test('A chosen credit scenario includes the need from either the scene CTA or the calculator CTA', () => {
   const page = setup();
   try {
-    page.input('#credit-inline-amount', '2000000');
+    page.input('#credit-inline-amount', '5000000');
     assert.equal(page.query('#credit-inline-term').disabled, true);
     assert.deepEqual([...page.query('#credit-inline-term').options].map(option => option.value), ['36']);
     page.query('[data-project="inventario"]').click();
     page.query('#credit-project-inquiry').click();
-    assert.match(page.query('#sim-summary').textContent, /Inventario.*2,000,000.00.*36 meses/);
+    assert.match(page.query('#sim-summary').textContent, /Inventario.*5,000,000.00.*36 meses/);
     page.query('#simulator-dialog').close();
     page.query('[data-project="equipo"]').click();
     page.query('#credit-inline-review').click();
-    assert.match(page.query('#sim-summary').textContent, /Equipo y operación.*2,000,000.00.*36 meses/);
+    assert.match(page.query('#sim-summary').textContent, /Equipo y operación.*5,000,000.00.*36 meses/);
     assert.doesNotMatch(page.query('#sim-summary').textContent, /Inventario/);
   } finally { page.close(); }
 });
@@ -183,7 +183,14 @@ test('Credit accepts up to twenty million at 36 months without a guarantee selec
   try {
     assert.equal(page.query('[data-credit-kind]'), null);
     assert.equal(page.query('#sim-credit-kind'), null);
+    assert.equal(page.query('#credit-inline-range').min, '5000000');
     assert.equal(page.query('#credit-inline-range').max, '20000000');
+    page.input('#credit-inline-amount', '4999999');
+    assert.equal(page.query('#credit-inline-review').disabled, true);
+    assert.match(page.query('#credit-inline-error').textContent, /mínimo.*5 millones/);
+    assert.equal(page.calls.length, 0);
+    page.input('#credit-inline-amount', '5000000');
+    assert.equal(page.query('#credit-inline-review').disabled, false);
     page.input('#credit-inline-amount', '20000000');
     assert.equal(page.query('#credit-inline-review').disabled, false);
     page.query('#credit-inline-review').click();
@@ -246,18 +253,18 @@ test('The credit contact step shows the chosen payment and opening fee, and edit
     assert.ok(page.query('#credit-inline-result').contains(page.query('#credit-inline-fee')));
     page.query('#credit-inline-review').click();
     assert.equal(page.query('#sim-credit-costs').hidden, false);
-    assert.match(page.query('#sim-credit-costs').textContent, /39,232\.85/);
-    assert.match(page.query('#sim-credit-costs').textContent, /50,000\.00/);
+    assert.match(page.query('#sim-credit-costs').textContent, /196,164\.26/);
+    assert.match(page.query('#sim-credit-costs').textContent, /250,000\.00/);
     assert.equal(page.query('#sim-back').parentElement.id, 'sim-contact-overview');
     page.fillContact();
     page.query('#sim-back').click();
     assert.equal(page.query('#simulator-dialog').open, false);
     assert.equal(page.document.activeElement, page.query('#credit-inline-amount'));
-    page.input('#credit-inline-amount', '2000000');
+    page.input('#credit-inline-amount', '10000000');
     page.query('#credit-inline-review').click();
-    assert.match(page.query('#sim-summary').textContent, /2,000,000\.00/);
-    assert.match(page.query('#sim-credit-costs').textContent, /78,465\.71/);
-    assert.match(page.query('#sim-credit-costs').textContent, /100,000\.00/);
+    assert.match(page.query('#sim-summary').textContent, /10,000,000\.00/);
+    assert.match(page.query('#sim-credit-costs').textContent, /392,328\.53/);
+    assert.match(page.query('#sim-credit-costs').textContent, /500,000\.00/);
     assert.equal(page.query('#lead-email').value, 'qa@example.invalid');
     assert.equal(page.calls.length, 0);
   } finally { page.close(); }
