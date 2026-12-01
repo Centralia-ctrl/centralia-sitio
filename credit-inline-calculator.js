@@ -19,7 +19,9 @@
     selectedProject = event.detail?.project ?? null;
   });
   const money=n=>new Intl.NumberFormat('es-MX',{style:'currency',currency:'MXN',minimumFractionDigits:2,maximumFractionDigits:2}).format(n);
-  const parse=text=>/^(?:\d+|\d{1,3}(?:,\d{3})+)(?:\.\d{1,2})?$/.test(text.trim())?Number(text.trim().replaceAll(',','')):NaN;
+  // Accepts a leading $, a trailing MXN and spaces as thousands separators ("$5 000 000").
+  const clean=t=>String(t).trim().replace(/^\$\s*/,'').replace(/\s*(?:MXN|mxn|pesos)\.?$/,'').replace(/(\d)[ \u00a0\u202f](?=\d{3}(?:\D|$))/g,'$1,');
+  const parse=text=>{const s=clean(text);return /^(?:\d+|\d{1,3}(?:,\d{3})+)(?:\.\d{1,2})?$/.test(s)?Number(s.replaceAll(',','')):NaN;};
   function render(){
     const principal=parse(amount.value), valid=Number.isFinite(principal)&&principal>0&&principal<=limit;
     range.max=String(limit);

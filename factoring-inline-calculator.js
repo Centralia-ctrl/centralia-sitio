@@ -5,7 +5,8 @@
  const amount=root.querySelector('#factoring-inline-amount'),range=root.querySelector('#factoring-inline-range'),currency=root.querySelector('#factoring-inline-currency'),days=root.querySelector('#factoring-inline-days');
  const error=root.querySelector('#factoring-inline-error'),result=root.querySelector('#factoring-inline-result'),review=root.querySelector('#factoring-inline-review');
  const format=n=>new Intl.NumberFormat('es-MX',{style:'currency',currency:currency.value,currencyDisplay:'code',minimumFractionDigits:2}).format(n);
- const parse=s=>/^(?:\d+|\d{1,3}(?:,\d{3})+)(?:\.\d{1,2})?$/.test(s.trim())?Number(s.trim().replaceAll(',','')):NaN;
+ const clean=t=>String(t).trim().replace(/^\$\s*/,'').replace(/\s*(?:MXN|USD|mxn|usd|pesos|d[oó]lares)\.?$/,'').replace(/(\d)[ \u00a0\u202f](?=\d{3}(?:\D|$))/g,'$1,');
+ const parse=s=>{const v=clean(s);return /^(?:\d+|\d{1,3}(?:,\d{3})+)(?:\.\d{1,2})?$/.test(v)?Number(v.replaceAll(',','')):NaN;};
  const drafts={MXN:'500,000',USD:'100,000'};let activeCurrency='MXN',hasChosenScenario=false;
  function render(){
   const principal=parse(amount.value),term=Number(days.value),validAmount=Number.isFinite(principal)&&principal>0&&principal<=999999999999.99,validDays=Number.isInteger(term)&&term>=1&&term<=365;

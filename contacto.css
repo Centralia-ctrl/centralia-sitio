@@ -337,3 +337,12 @@ body{margin:0;background:#fff;font-size:14px}button{cursor:pointer}button:disabl
   #centralia-contacto-calendario .cp-direct-social{gap:15px;flex-wrap:wrap}
 }
 @media(max-width:400px){#centralia-contacto-calendario .cp-direct-grid{grid-template-columns:1fr;gap:10px}#centralia-contacto-calendario .cp-direct-address{grid-column:auto}}
+/* Auditoría 1 dic 2026: ningún texto por debajo de 12 px (regla del PR #6) y redes con área táctil de 44 px. */
+#centralia-contacto-calendario :is(.cp-eyebrow,.cp-step,.cp-action-note,.cp-location,.cp-message-label,.cp-timezone,.cp-weekdays span,.cp-small-label,.cp-demo-note,.cp-check,.cp-nav a,.cp-direct-item>span,.cp-direct-social),
+#centralia-contacto-calendario #cp-consulta :is(.cp-step,.cp-bottom .cp-check),
+#centralia-contacto-calendario :is(.cp-booked,.cp-hours,.cp-direct-heading) .cp-small-label{font-size:12px}
+.cp-time-pages button{font-size:12px!important}
+#centralia-contacto-calendario .cp-direct-social a{display:inline-flex;align-items:center;min-height:44px}
+.cp-skip{position:absolute;left:16px;top:-100px;z-index:100;padding:12px 16px;background:#1b224e;color:#fff;border-radius:12px;font-size:14px;text-decoration:none}
+.cp-skip:focus{top:12px}
+#cp-contacto:focus{outline:none}

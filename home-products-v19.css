@@ -13,7 +13,7 @@
 .home-v23 .home-guides-head h2{max-width:540px;margin:0;color:#1b224e;font-size:clamp(28px,3vw,40px);line-height:1.14;letter-spacing:-.035em;font-weight:500;text-wrap:balance}
 .home-v23 .home-guides-head>div:last-child{max-width:430px;margin-top:24px}
 .home-v23 .home-guides-head>div:last-child>p{font-size:15px;line-height:1.7;color:#5d6470}
-.home-v23 .home-guides-all{display:inline-flex;align-items:center;gap:8px;margin-top:14px;min-height:44px;color:#1b224e;text-underline-offset:4px}
+.home-v23 .home-guides-all{display:inline-flex;align-items:center;gap:8px;margin-top:14px;min-height:44px;color:#1b224e;text-underline-offset:4px;text-decoration:underline;text-decoration-thickness:1px}
 .home-v23 .home-guides-list{grid-column:2;grid-row:1;display:grid;grid-template-columns:1fr;gap:0;margin:0;padding:0;list-style:none}
 .home-v23 .home-guides-list a{display:grid;grid-template-columns:34px minmax(0,1fr) 18px;gap:16px;align-items:start;min-height:0;padding:20px 0;border-top:1px solid #e4e7ee;text-decoration:none;color:inherit}
 .home-v23 .home-guides-list li:last-child a{border-bottom:1px solid #e4e7ee}
