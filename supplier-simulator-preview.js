@@ -5,7 +5,8 @@
   'use strict';
   const MONTHLY_RATE = 0.015;
   const parseAmount = value => {
-    const text = String(value).trim();
+    // Accepts a leading $, a trailing MXN and spaces as thousands separators ("$5 000 000").
+    const text = String(value).trim().replace(/^\$\s*/,'').replace(/\s*(?:MXN|mxn|pesos)\.?$/,'').replace(/(\d)[ \u00a0\u202f](?=\d{3}(?:\D|$))/g,'$1,');
     if (!/^(?:\d+|\d{1,3}(?:,\d{3})+)(?:\.\d{1,2})?$/.test(text)) return NaN;
     const amount = Number(text.replaceAll(',', ''));
     return amount > 0 && amount <= 999999999999.99 ? amount : NaN;

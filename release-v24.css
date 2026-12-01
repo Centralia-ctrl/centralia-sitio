@@ -117,3 +117,6 @@ body.centralia-v23 .footer-bottom>div>a{display:inline-flex;align-items:center;m
 @media(prefers-reduced-motion:reduce){
  .home-v23 .home-proof-centered .proof-title,.home-v23 .home-proof-centered .proof-metric{animation:none}
 }
+
+/* Auditoría 1 dic 2026: entre 761 y 1399 px el panel de Soluciones se alinea a la derecha de su botón para no salirse de la pantalla. */
+@media(min-width:761px) and (max-width:1399px){body.centralia-v23 .site-header .desktop-nav .solutions-nav-panel{left:auto;right:0}}

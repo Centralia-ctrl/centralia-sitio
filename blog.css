@@ -107,3 +107,5 @@
 
 /* Ruta de navegación de los artículos en celular: una sola línea, para que no empuje el contenido al cargar la tipografía. */
 @media(max-width:760px){.blog-page .product-breadcrumb{flex-wrap:nowrap;min-width:0}.blog-page .product-breadcrumb>span:last-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}
+/* Auditoría 1 dic 2026: migas de pan con área táctil de 24 px. */
+.blog-page .product-breadcrumb a{display:inline-flex;align-items:center;min-height:24px}

@@ -280,3 +280,19 @@ test('Direct inquiries and Factoraje do not inherit credit payment details or it
     assert.match(page.query('#sim-lead-submit').textContent, /Enviar mi consulta/);
   } finally { page.close(); }
 });
+
+test('Credit amount accepts a leading $, trailing MXN and spaces as thousands separators, but still rejects ambiguous text', () => {
+  const page = setup();
+  try {
+    for (const value of ['$5,000,000', '5 000 000', '$ 5 000 000', '5000000 MXN']) {
+      page.input('#credit-inline-amount', value);
+      assert.equal(page.query('#credit-inline-review').disabled, false, value);
+      assert.match(page.query('#credit-inline-payment').textContent, /196,164\.26/, value);
+    }
+    for (const value of ['1,5', '50 0000', '5.000.000', '1e6', '-5']) {
+      page.input('#credit-inline-amount', value);
+      assert.equal(page.query('#credit-inline-review').disabled, true, value);
+    }
+    assert.equal(page.calls.length, 0);
+  } finally { page.close(); }
+});
